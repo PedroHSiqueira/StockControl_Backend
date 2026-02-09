@@ -8,7 +8,7 @@ import "./lib/servico-estoque";
 
 import * as Routes from "./routes";
 import { inicializarServicoEstoque } from "./lib/servico-estoque";
-import { stripeWebhook } from "./routes/stripeWebhook";
+// import { stripeWebhook } from "./routes/stripeWebhook";
 
 inicializarServicoEstoque();
 
@@ -31,7 +31,7 @@ app.register(fastifyRawBody, {
   encoding: "utf8",
 });
 
-app.register(stripeWebhook, { bodyLimit: 1e6 });
+// app.register(stripeWebhook, { bodyLimit: 1e6 });
 
 app.register(fastifyMultipart, {
   limits: {
