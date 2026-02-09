@@ -3,10 +3,12 @@ import fastify from "fastify";
 import fastifyCors from "@fastify/cors";
 import fastifyMultipart from "@fastify/multipart";
 import fastifyJwt from "@fastify/jwt";
+import fastifyRawBody from "fastify-raw-body";
 import "./lib/servico-estoque";
 
 import * as Routes from "./routes";
 import { inicializarServicoEstoque } from "./lib/servico-estoque";
+import { stripeWebhook } from "./routes/stripeWebhook";
 
 inicializarServicoEstoque();
 
@@ -22,6 +24,14 @@ app.register(fastifyCors, {
   allowedHeaders: ["Content-Type", "Authorization", "user-id", "client_key", "Accept"],
   credentials: true,
 });
+
+app.register(fastifyRawBody, {
+  field: "rawBody",
+  global: false,
+  encoding: "utf8",
+});
+
+app.register(stripeWebhook, { bodyLimit: 1e6 });
 
 app.register(fastifyMultipart, {
   limits: {
