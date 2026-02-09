@@ -1,3 +1,4 @@
+import { UnauthorizedError } from "../exceptions/UnauthorizedException";
 import { prisma } from "../lib/prisma";
 
 export async function usuarioTemPermissao(userId: string, permissaoChave: string): Promise<boolean> {
