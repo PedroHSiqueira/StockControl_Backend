@@ -64,3 +64,5 @@ export { getpedidos } from "./pedidos/get-pedidos";
 export { postpedidos } from "./pedidos/post-pedidos";
 export { updatepedidos } from "./pedidos/update-pedidos";
 
+export { uploadProdutos } from "./produtos/upload-produtos";
+

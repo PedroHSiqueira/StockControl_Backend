@@ -115,4 +115,107 @@ export async function deleteProduto(app: FastifyInstance) {
       return reply.status(500).send({ mensagem: "Erro interno no servidor" });
     }
   });
+
+  app.delete("/produtos/multiplos", async (request, reply) => {
+    try {
+      await request.jwtVerify().catch(() => {
+        throw new UnauthorizedError("Token inválido ou expirado");
+      });
+      const userId = request.headers["user-id"] as string;
+      if (!userId) {
+        throw new UnauthorizedError("Usuário não autenticado");
+      }
+
+      const temPermissao = await usuarioTemPermissao(userId, "produtos_excluir");
+      if (!temPermissao) {
+        throw new AccessDeniedException("Acesso negado. Permissão necessária: produtos_excluir");
+      }
+
+      const { ids } = request.body as { ids: string[] };
+      
+      if (!ids || !Array.isArray(ids) || ids.length === 0) {
+        return reply.status(400).send({ mensagem: "Lista de IDs inválida" });
+      }
+
+      const produtoIds = ids.map(id => parseInt(id)).filter(id => !isNaN(id));
+      
+      if (produtoIds.length === 0) {
+        return reply.status(400).send({ mensagem: "Nenhum ID válido fornecido" });
+      }
+
+      const usuario = await prisma.usuario.findUnique({
+        where: { id: userId },
+        select: { empresaId: true },
+      });
+
+      if (!usuario) {
+        throw new UnauthorizedError("Usuário não encontrado");
+      }
+
+      const produtos = await prisma.produto.findMany({
+        where: {
+          id: { in: produtoIds },
+        },
+        select: {
+          id: true,
+          nome: true,
+          empresaId: true,
+        },
+      });
+
+      const produtosNaoAutorizados = produtos.filter(p => p.empresaId !== usuario.empresaId);
+      if (produtosNaoAutorizados.length > 0) {
+        throw new UnauthorizedError("Acesso negado a alguns produtos");
+      }
+
+      const resultados = [];
+      for (const produto of produtos) {
+        try {
+          await prisma.movimentacaoEstoque.deleteMany({
+            where: { produtoId: produto.id },
+          });
+
+          await prisma.venda.deleteMany({
+            where: { produtoId: produto.id },
+          });
+
+          await prisma.produto.delete({
+            where: { id: produto.id },
+          });
+
+          await prisma.logs.create({
+            data: {
+              descricao: `Produto Excluído: ${produto.nome}`,
+              tipo: "EXCLUSAO",
+              empresaId: usuario.empresaId,
+              usuarioId: userId,
+            },
+          });
+
+          resultados.push({ id: produto.id, success: true });
+        } catch (error) {
+          console.error(`Erro ao excluir produto ${produto.id}:`, error);
+          resultados.push({ 
+            id: produto.id, 
+            success: false, 
+            error: error instanceof Error ? error.message : String(error) 
+          });
+        }
+      }
+
+      const sucessos = resultados.filter(r => r.success).length;
+      const falhas = resultados.filter(r => !r.success).length;
+
+      return reply.status(200).send({
+        mensagem: `${sucessos} produto(s) excluído(s) com sucesso${falhas > 0 ? `, ${falhas} falha(s)` : ''}`,
+        resultados,
+      });
+    } catch (error: any) {
+      if (error instanceof UnauthorizedError) return reply.status(401).send({ error: error.message });
+      if (error instanceof AccessDeniedException) return reply.status(403).send({ error: error.message });
+
+      console.error("Erro ao excluir múltiplos produtos:", error);
+      return reply.status(500).send({ mensagem: "Erro interno no servidor" });
+    }
+  });
 }

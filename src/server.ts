@@ -77,6 +77,7 @@ app.register(Routes.deleteConvite);
 app.register(Routes.updateConvite);
 app.register(Routes.createCliente);
 app.register(Routes.getCliente);
+app.register(Routes.uploadProdutos);
 app.register(Routes.deleteCliente);
 app.register(Routes.updateCliente);
 app.register(Routes.createKey);
