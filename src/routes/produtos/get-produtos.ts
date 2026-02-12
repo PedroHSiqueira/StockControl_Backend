@@ -167,7 +167,7 @@ export async function getProduto(app: FastifyInstance) {
       return reply.status(500).send({ mensagem: "Erro interno no servidor" });
     }
   });
-  
+
   app.get("/produtos/arquivados/:empresaId", async (request, reply) => {
     try {
       try {
@@ -194,7 +194,7 @@ export async function getProduto(app: FastifyInstance) {
 
       const validPage = isNaN(pageNum) || pageNum < 1 ? 1 : pageNum;
       const validLimit = isNaN(limitNum) || limitNum < 1 ? 20 :
-        limitNum > 100 ? 100 : limitNum; 
+        limitNum > 100 ? 100 : limitNum;
 
       const skip = (validPage - 1) * validLimit;
 
@@ -248,7 +248,7 @@ export async function getProduto(app: FastifyInstance) {
           },
           orderBy: { dataArquivamento: 'desc' },
           skip,
-          take: validLimit 
+          take: validLimit
         }),
         prisma.produto.count({
           where: {
@@ -361,7 +361,7 @@ export async function getProduto(app: FastifyInstance) {
         total: totalAtivos + totalArquivados,
         semEstoque: produtosSemEstoqueIds.length,
         abaixoMinimo: produtosAbaixoMinimo.length,
-        detalhesAbaixoMinimo: produtosAbaixoMinimo.slice(0, 10) 
+        detalhesAbaixoMinimo: produtosAbaixoMinimo.slice(0, 10)
       });
     } catch (error) {
       if (error instanceof UnauthorizedError) return reply.status(401).send({ error: error.message });

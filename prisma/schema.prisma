@@ -112,10 +112,10 @@ model Usuario {
   Inventario          Inventario[]
   Pedido              Pedido[]
   NotificacaoUsuario  NotificacaoUsuario[]
+  historicoProdutos   HistoricoProduto[]
+  produtos            Produto[]             @relation(name: "UsuarioArquivou")
 
   @@map("usuarios")
-  historicoProdutos HistoricoProduto[]
-  produtos Produto[] @relation(name: "UsuarioArquivou")
 }
 
 model Fornecedor {
@@ -199,29 +199,29 @@ model ChaveAtivacao {
 }
 
 model Produto {
-  id                 Int                   @id @default(autoincrement())
-  nome               String                @db.VarChar(60)
-  descricao          String                @db.VarChar(255)
-  preco              Float
-  quantidadeMin      Int                   @default(0)
-  foto               String?               @db.VarChar(255)
-  noCatalogo         Boolean               @default(false)
-  usuarioId          String?               @db.VarChar(36)
-  usuario            Usuario?              @relation(fields: [usuarioId], references: [id])
-  fornecedor         Fornecedor?           @relation(fields: [fornecedorId], references: [id])
-  fornecedorId       String?               @db.VarChar(36)
-  categoria          categoria?            @relation(fields: [categoriaId], references: [id])
-  categoriaId        String?               @db.VarChar(36)
-  empresa            Empresa?              @relation(fields: [empresaId], references: [id])
-  empresaId          String?               @db.VarChar(36)
-  
-  ativo              Boolean               @default(true)
-  arquivado          Boolean               @default(false)
+  id            Int         @id @default(autoincrement())
+  nome          String      @db.VarChar(60)
+  descricao     String      @db.VarChar(255)
+  preco         Float
+  quantidadeMin Int         @default(0)
+  foto          String?     @db.VarChar(255)
+  noCatalogo    Boolean     @default(false)
+  usuarioId     String?     @db.VarChar(36)
+  usuario       Usuario?    @relation(fields: [usuarioId], references: [id])
+  fornecedor    Fornecedor? @relation(fields: [fornecedorId], references: [id])
+  fornecedorId  String?     @db.VarChar(36)
+  categoria     categoria?  @relation(fields: [categoriaId], references: [id])
+  categoriaId   String?     @db.VarChar(36)
+  empresa       Empresa?    @relation(fields: [empresaId], references: [id])
+  empresaId     String?     @db.VarChar(36)
+
+  ativo              Boolean   @default(true)
+  arquivado          Boolean   @default(false)
   dataArquivamento   DateTime?
-  motivoArquivamento String?               @db.VarChar(255)
-  usuarioArquivouId  String?               @db.VarChar(36)
-  usuarioArquivou    Usuario?              @relation(name: "UsuarioArquivou", fields: [usuarioArquivouId], references: [id])
-  
+  motivoArquivamento String?   @db.VarChar(255)
+  usuarioArquivouId  String?   @db.VarChar(36)
+  usuarioArquivou    Usuario?  @relation(name: "UsuarioArquivou", fields: [usuarioArquivouId], references: [id])
+
   createdAt          DateTime              @default(now())
   updatedAt          DateTime              @updatedAt
   Venda              Venda[]
@@ -230,29 +230,29 @@ model Produto {
   ItemPedido         ItemPedido[]
   NotificacaoEstoque NotificacaoEstoque[]
 
+  @@index([ativo, arquivado, empresaId])
   @@map("produtos")
-  @@index([ativo, arquivado, empresaId]) 
 }
 
 model HistoricoProduto {
-  id                String    @id @default(uuid()) @db.VarChar(36)
-  produtoId         Int
-  nome              String    @db.VarChar(60)
-  descricao         String    @db.VarChar(255)
-  preco             Float
-  quantidadeMin     Int
-  foto              String?   @db.VarChar(255)
-  categoriaId       String?   @db.VarChar(36)
-  fornecedorId      String?   @db.VarChar(36)
-  empresaId         String?   @db.VarChar(36)
-  motivo            String    @db.VarChar(100) 
-  detalhes          String?   @db.VarChar(500)
-  usuarioId         String    @db.VarChar(36)
-  usuario           Usuario   @relation(fields: [usuarioId], references: [id])
-  createdAt         DateTime  @default(now())
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  produtoId     Int
+  nome          String   @db.VarChar(60)
+  descricao     String   @db.VarChar(255)
+  preco         Float
+  quantidadeMin Int
+  foto          String?  @db.VarChar(255)
+  categoriaId   String?  @db.VarChar(36)
+  fornecedorId  String?  @db.VarChar(36)
+  empresaId     String?  @db.VarChar(36)
+  motivo        String   @db.VarChar(100)
+  detalhes      String?  @db.VarChar(500)
+  usuarioId     String   @db.VarChar(36)
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id])
+  createdAt     DateTime @default(now())
 
-  @@map("historico_produtos")
   @@index([produtoId, createdAt])
+  @@map("historico_produtos")
 }
 
 model Venda {
