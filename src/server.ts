@@ -19,7 +19,7 @@ const app = fastify({
 });
 
 app.register(fastifyCors, {
-  origin: ["https://stockcontrol-six.vercel.app", "http://localhost:3000", "http://stockcontrol-six.vercel.app"],
+  origin: ["https://vitrin-six.vercel.app", "http://localhost:3000", "http://vitrin-six.vercel.app"],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "user-id", "client_key", "Accept"],
   credentials: true,

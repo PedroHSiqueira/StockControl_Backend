@@ -146,7 +146,7 @@ export async function emailRoutes(app: FastifyInstance) {
           <div style="margin-top: 30px; padding: 15px; background: #e3f2fd; border-radius: 6px;">
             <p style="margin: 0; color: #1976d2; font-size: 14px;">
               <strong>Próximo passo:</strong> 
-              <a href="${process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://stockcontrol-six.vercel.app'}/alteracao" style="color: #1976d2; text-decoration: underline;">
+              <a href="${process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://vitrin-six.vercel.app'}/alteracao" style="color: #1976d2; text-decoration: underline;">
                 Clique aqui para acessar a página de recuperação
               </a>
             </p>
@@ -164,7 +164,7 @@ export async function emailRoutes(app: FastifyInstance) {
         to: email,
         subject: '🔐 Código de Recuperação de Senha - StockControl',
         html: emailHtml,
-        text: `Olá ${usuario.nome}!\n\nSeu código de recuperação de senha é: ${codigo}\n\nAcesse: ${process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://stockcontrol-six.vercel.app'}/alteracao para alterar sua senha.\n\nEste código expira em 30 minutos.\n\nSe você não solicitou esta recuperação, ignore este email.`
+        text: `Olá ${usuario.nome}!\n\nSeu código de recuperação de senha é: ${codigo}\n\nAcesse: ${process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://vitrin-six.vercel.app'}/alteracao para alterar sua senha.\n\nEste código expira em 30 minutos.\n\nSe você não solicitou esta recuperação, ignore este email.`
       };
 
       const result = await transporter.sendMail(mailOptions);
